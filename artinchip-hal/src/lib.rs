@@ -21,6 +21,19 @@ compile_error!("D12x does not support the `async-usb` feature.");
 // Ensure `riscv` (`critical-section-single-hart`) is linked for downstream crates.
 use riscv as _;
 
+#[cfg(all(test, not(any(target_arch = "riscv32", target_arch = "riscv64"))))]
+mod host_critical_section {
+    struct HostCriticalSection;
+    critical_section::set_impl!(HostCriticalSection);
+
+    unsafe impl critical_section::Impl for HostCriticalSection {
+        unsafe fn acquire() -> critical_section::RawRestoreState {
+            Default::default()
+        }
+        unsafe fn release(_token: critical_section::RawRestoreState) {}
+    }
+}
+
 pub mod aic_upg;
 pub mod axi_cfg;
 pub mod cache;
@@ -69,6 +82,7 @@ pub mod traits {
     pub use crate::pwm::PwmExt as _;
     pub use crate::qspi::QspiExt as _;
     pub use crate::rtc::RtcExt as _;
+    pub use crate::sdmc::SdmcExt as _;
     pub use crate::uart::UartExt as _;
     #[cfg(not(feature = "d12x"))]
     pub use crate::usbdrd::device::UsbDevExt as _;
