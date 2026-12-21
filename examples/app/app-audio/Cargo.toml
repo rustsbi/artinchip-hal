@@ -1,0 +1,33 @@
+[package]
+name = "app-audio"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+panic-halt = "1.0.0"
+artinchip-hal = { version = "0.0.0", path = "../../../artinchip-hal" }
+artinchip-rt = { version = "0.0.0", path = "../../../artinchip-rt" }
+# The allocator-free async FAT stack is the filesystem seam of the SDMC driver.
+hadris = { version = "=3.0.0-rc.2", default-features = false, features = ["fat", "part", "async"] }
+log = { version = "0.4", default-features = false }
+# Allocation-free WAV parsing and PCM decoding (header, down/up-conversion to
+# 16-bit and the compressed WAV encodings); the player only decodes, so the
+# `wav` feature is all that is needed.
+nanoaudio = { version = "0.2.2", default-features = false, features = ["wav"] }
+
+[build-dependencies]
+aicfwc = { version = "0.0.0", path = "../../../aicfwc", default-features = false }
+
+[features]
+default = ["d13x"]
+logger = ["artinchip-hal/uart-logger"]
+d13x = [
+    "artinchip-rt/d13x",
+    "artinchip-hal/hadris-async",
+    "logger",
+]
+d21x = [
+    "artinchip-rt/d21x",
+    "artinchip-hal/hadris-async",
+    "logger",
+]

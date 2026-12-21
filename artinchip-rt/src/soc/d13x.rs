@@ -98,6 +98,8 @@ pub struct Peripherals {
     pub i2c2: I2c<2>,
     /// Pulse Width Modulation.
     pub pwm: PwmChannels,
+    /// Audio Codec.
+    pub audio: Audio,
     /// Core Local Interrupt.
     pub clint: ClintV1,
     /// Core Local Interrupt Controller.
@@ -135,6 +137,8 @@ soc! {
     pub struct SPI_ENC => 0x18100000, artinchip_hal::spi_enc::RegisterBlock;
     /// AXI Configuration.
     pub struct AXICFG => 0x184FE000, artinchip_hal::axi_cfg::RegisterBlock;
+    /// Audio Codec.
+    pub struct AUDIO => 0x18610000, artinchip_hal::audio::RegisterBlock;
     /// General Purpose Input/Output.
     pub struct GPIO => 0x18700000, artinchip_hal::gpio::RegisterBlock;
     /// Universal Asynchronous Receiver-Transmitter 0.
@@ -220,6 +224,7 @@ impl Peripherals {
             i2c1: I2c::__new(I2C1::ptr()),
             i2c2: I2c::__new(I2C2::ptr()),
             pwm: PwmChannels::__new(PWM::ptr()),
+            audio: Audio::__new(AUDIO::ptr()),
             clint: ClintV1::__new(CLINT::ptr()),
             clic: Clic::__new(CLIC::ptr()),
         }
@@ -290,6 +295,10 @@ sdmc_dat1!(1, ('C', 0, 2));
 sdmc_dat2!(1, ('C', 5, 2));
 sdmc_dat3!(1, ('C', 4, 2));
 sdmc_det!(1, ('C', 6, 2));
+
+// Audio Codec speaker output pins for D13x series.
+audio_spk!(0, ('E', 13, 5), ('D', 6, 5)); // DSPK0
+audio_spk!(1, ('E', 12, 5), ('D', 7, 5)); // DSPK1
 
 // UART pin mux for D13x series.
 uart_tx!(0, ('A', 0, 5), ('C', 2, 7), ('D', 0, 5), ('U', 1, 4)); // UART0

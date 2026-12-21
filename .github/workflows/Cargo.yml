@@ -280,6 +280,11 @@ jobs:
         run: |
           cargo run -p aicfwc -- --board ${{ matrix.board }} --bootloader --build
           cargo run -p aicfwc -- --board ${{ matrix.board }} --app app-blinky --build
+      - name: Build app-audio
+        run: cargo build -p app-audio --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
+      - name: Package app-audio image
+        if: matrix.board == 'd13x-nor' || matrix.board == 'd21x-nand'
+        run: cargo run -p aicfwc -- --board ${{ matrix.board }} --app app-audio --build
       - name: Build app-sdcard sync variant
         run: |
           cargo build -p app-sdcard --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }},sync-sd

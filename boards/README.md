@@ -16,12 +16,17 @@ applications. `aicfwc` and the firmware `build.rs` scripts both read it.
 ```bash
 cargo run -p aicfwc -- --board d13x-nor --bootloader --build
 cargo run -p aicfwc -- --board d13x-nor --app app-blinky --build
+cargo run -p aicfwc -- --board d13x-nor --app app-audio --build
 cargo run -p aicfwc -- --board d21x-nand --bootloader --build
 cargo run -p aicfwc -- --board d21x-nand --app app-blinky --build
+cargo run -p aicfwc -- --board d21x-nand --app app-audio --build
 ```
 
 `--build` builds the packages the image needs; without it already-built
 artifacts are packed. Output goes to `<target-dir>/<triple>/<profile>/<app>-out/`.
+
+`app-sdcard` and `app-audio` are declared by `d13x-nor` and `d21x-nand`; the
+`*-quad-dma` presets only declare `app-blinky`.
 
 Out-of-tree presets: `--toml <file>`, or `AICFW_BOARDS_DIR` for `--board`.
 Components use `features` for their own package and optional `pbp_features`
