@@ -511,6 +511,29 @@ macro_rules! sdmc_det {
     };
 }
 
+// Audio Codec pin multiplexer macros.
+
+/// Implements the `AudioSpk` trait for multiple Audio Codec speaker pins.
+#[allow(unused_macros)]
+macro_rules! audio_spk {
+    ($spk_num:expr, $(($port:literal, $pin:expr, $func:expr)),+) => {
+        $(
+            impl artinchip_hal::audio::AudioSpk for crate::gpio::Function<'_, $port, $pin, $func> {
+                const CHANNEL: u8 = $spk_num;
+            }
+
+            paste! {
+                impl<'a> crate::gpio::GpioPad<$port, $pin> {
+                    #[inline]
+                    pub fn [<into_audio_spk $spk_num>](self) -> crate::gpio::Function<'a, $port, $pin, $func> {
+                        self.into_function::<$func>()
+                    }
+                }
+            }
+        )+
+    };
+}
+
 // USB pin multiplexer macros.
 
 /// Implements the `UsbDm` trait for multiple USB data-minus pins.

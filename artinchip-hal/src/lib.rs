@@ -35,6 +35,7 @@ mod host_critical_section {
 }
 
 pub mod aic_upg;
+pub mod audio;
 pub mod axi_cfg;
 pub mod cache;
 pub mod ce;
@@ -76,6 +77,7 @@ pub mod prelude {
 
 /// ArtInChip HAL traits.
 pub mod traits {
+    pub use crate::audio::AudioExt as _;
     pub use crate::dma::DmaExt as _;
     pub use crate::dram::DramExt as _;
     pub use crate::gtc::GtcExt as _;
@@ -96,6 +98,7 @@ pub mod traits {
 
 /// ArtInChip HAL instances.
 pub mod instances {
+    pub use crate::audio::Audio;
     pub use crate::axi_cfg::AxiCfg;
     pub use crate::ce::Ce;
     pub use crate::clic::Clic;
