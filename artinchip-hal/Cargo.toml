@@ -15,6 +15,12 @@ embedded-storage = "0.3"
 embedded-time = "0.12.1"
 embedded-io = "0.7.1"
 embedded-io-async = { version = "0.7.0", optional = true }
+hadris-io = { version = "3.0.0-rc.2", default-features = false, features = [
+    "sync",
+], optional = true }
+hadris-storage = { version = "3.0.0-rc.2", default-features = false, features = [
+    "sync",
+], optional = true }
 riscv = { version = "0.16.1", features = ["critical-section-single-hart"] }
 critical-section = "1.2.0"
 embassy-sync = { version = "0.8.0", optional = true }
@@ -31,6 +37,11 @@ heapless = "0.9.3"
 uart-logger = []
 interrupts = ["dep:embassy-sync", "dep:embedded-io-async"]
 async-usb = ["interrupts", "dep:embassy-usb", "dep:embassy-usb-driver", "dep:embassy-futures"]
+# hadris 3.0 block-device implementation for the SDMC drivers: the single seam
+# the hadris filesystem stack consumes.
+hadris = ["dep:hadris-io", "dep:hadris-storage"]
+# Asynchronous hadris block-device implementation for the interrupt-driven driver.
+hadris-async = ["hadris", "interrupts", "hadris-io/async", "hadris-storage/async"]
 d12x = []
 d13x = []
 d21x = []

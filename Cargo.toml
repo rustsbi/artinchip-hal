@@ -15,6 +15,7 @@ members = [
     "examples/pbp/pbp-common",
     "examples/pbp/pbp-async-uart",
     "examples/app/app-bootloader",
+    "examples/app/app-sdcard",
     "examples/app/app-blinky",
 ]
 resolver = "3"

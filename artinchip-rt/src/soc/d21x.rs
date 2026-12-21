@@ -286,6 +286,27 @@ qspi_mosi!(3, ('D', 5, 3), ('D', 16, 4), ('E', 14, 3));
 qspi_miso!(3, ('D', 6, 3), ('D', 17, 4), ('E', 15, 3));
 qspi_cs!(3, ('D', 4, 3), ('D', 15, 4), ('E', 13, 3));
 
+// SDMC pin mux for D21x series.
+sdmc_cmd!(0, ('B', 0, 2)); // SDMC0
+sdmc_clk!(0, ('B', 1, 2));
+sdmc_dat3!(0, ('B', 2, 2));
+sdmc_dat0!(0, ('B', 3, 2));
+sdmc_dat1!(0, ('B', 4, 2));
+sdmc_dat2!(0, ('B', 5, 2));
+sdmc_dat4!(0, ('B', 6, 2));
+sdmc_dat5!(0, ('B', 7, 2));
+sdmc_dat6!(0, ('B', 8, 2));
+sdmc_dat7!(0, ('B', 9, 2));
+sdmc_ds!(0, ('B', 10, 2));
+sdmc_rst!(0, ('B', 11, 2));
+sdmc_dat1!(1, ('C', 0, 2)); // SDMC1
+sdmc_dat0!(1, ('C', 1, 2));
+sdmc_clk!(1, ('C', 2, 2));
+sdmc_cmd!(1, ('C', 3, 2));
+sdmc_dat3!(1, ('C', 4, 2));
+sdmc_dat2!(1, ('C', 5, 2));
+sdmc_det!(1, ('C', 6, 2));
+
 // UART pin mux for D21x series.
 uart_tx!(0, ('A', 0, 5), ('C', 2, 6), ('U', 1, 4), ('U', 3, 4)); // UART0
 uart_rx!(0, ('A', 1, 5), ('C', 4, 6), ('U', 0, 4), ('U', 2, 4));
