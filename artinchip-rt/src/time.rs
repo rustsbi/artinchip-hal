@@ -135,7 +135,7 @@ pub(crate) fn report() {
     });
 
     match CLOCK.load(Ordering::Relaxed) {
-        CHECKED_OK => log::info!(
+        CHECKED_OK => log::debug!(
             "time: Machine timer at {MACHINE_TIMER_HZ} Hz, mtime={:#x}, alarm interrupt ok",
             TIMER.now()
         ),
