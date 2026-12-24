@@ -44,10 +44,11 @@ target/riscv32imafc-unknown-none-elf/release/app-bootloader-out/app-bootloader.i
 ```
 
 The loader is linked as an AIC **loader** image: `load_address` / `entry_offset`
-and the on-flash layout come from `boards/d13x-nor.toml` (or
-`boards/d21x-nand.toml`), and this crate's `build.rs` reads the same file, so
-nothing depends on a shell environment variable. Burning the result with the host
-tool is the same as any vendor image.
+and the on-flash layout come from the selected board preset. Default chip builds
+use `boards/d13x-nor.toml` or `boards/d21x-nand.toml`. A board-specific preset
+is selected by `aicfwc --board ... --build`, or by setting `AICFW_PRESET` for a
+manual Cargo build. Burning the result with the host tool is the same as any
+vendor image.
 
 ## Notes
 
