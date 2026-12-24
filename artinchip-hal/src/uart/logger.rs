@@ -65,11 +65,14 @@ impl Log for UartLogger {
             }
             uart16550.rbr_thr().tx_data(byte);
         }
-        // Newline after each record
-        while !uart16550.lsr().read().is_transmitter_fifo_empty() {
-            core::hint::spin_loop();
+        // CRLF after each record so bare-metal serial logs line up correctly in
+        // terminals that do not treat LF as an implicit CR+LF.
+        for &byte in b"\r\n" {
+            while !uart16550.lsr().read().is_transmitter_fifo_empty() {
+                core::hint::spin_loop();
+            }
+            uart16550.rbr_thr().tx_data(byte);
         }
-        uart16550.rbr_thr().tx_data(b'\n');
 
         self.flush();
     }
