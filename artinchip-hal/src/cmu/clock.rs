@@ -1,7 +1,9 @@
 //! ArtInChip clock management.
 
 use super::Cmu;
-use super::register::{ClockSelectionIntx, PllFraConfig, PllFraSdm, PllGeneral, PllOutput};
+use super::register::{
+    ClkOnPllIntx, ClockSelectionIntx, PllFraConfig, PllFraSdm, PllGeneral, PllOutput,
+};
 use embedded_time::rate::Hertz;
 use volatile_register::RW;
 
@@ -218,6 +220,43 @@ impl ClockTree {
     /// Read display PLL (`PLL_FRA2`) real-time output frequency from CMU registers.
     pub fn pll_fra2_hz(&self, cmu: &Cmu) -> Hertz {
         self.pll_frequency(cmu, Pll::Fra2)
+    }
+
+    /// Switch AXI0, AHB0 and APB0 onto `PLL_INT1` at the requested rates.
+    ///
+    /// Each divider is written and read back before the mux change so the bus
+    /// never runs from an undivided `PLL_INT1` parent. A zero target leaves
+    /// that bus untouched.
+    pub fn configure_bus_clocks(&self, cmu: &mut Cmu, axi0: Hertz, ahb0: Hertz, apb0: Hertz) {
+        let pll_hz = self.pll_int1_rate_hz(cmu);
+        let reg = cmu.register_block();
+        Self::set_pll_int1_bus_clock(&reg.clock_axi_ahb, pll_hz, axi0.0);
+        Self::set_pll_int1_bus_clock(&reg.clock_ahb, pll_hz, ahb0.0);
+        Self::set_pll_int1_bus_clock(&reg.clock_apb0, pll_hz, apb0.0);
+    }
+
+    /// Real `PLL_INT1` rate in Hz.
+    ///
+    /// Falls back to the tree's programmed [`Self::pll_int1`] when the hardware
+    /// readout is zero.
+    pub fn pll_int1_rate_hz(&self, cmu: &Cmu) -> u32 {
+        match self.pll_int1_hz(cmu).0 {
+            0 => self.pll_int1.0,
+            hz => hz,
+        }
+    }
+
+    fn set_pll_int1_bus_clock(reg: &RW<ClkOnPllIntx>, pll_hz: u32, target_hz: u32) {
+        if pll_hz == 0 || target_hz == 0 {
+            return;
+        }
+        let div = pll_hz.div_ceil(target_hz).saturating_sub(1).min(31) as u8;
+        unsafe {
+            reg.modify(|v| v.set_bus_clk_div(div));
+            // Divider must land before the parent switches to PLL_INT1.
+            let _ = reg.read();
+            reg.modify(|v| v.set_bus_clk(ClockSelectionIntx::PllIntx));
+        }
     }
 
     /// Configure one PLL unless its registers already describe `rate`.
