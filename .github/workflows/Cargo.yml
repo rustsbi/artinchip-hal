@@ -265,6 +265,11 @@ jobs:
             chip: d21x
             features: "d21x,nand,quad,dma"
             target: riscv64gc-unknown-none-elf
+          - board: d211b-demov2
+            chip: d21x
+            features: "d21x,nand,sd-sbi"
+            target: riscv64gc-unknown-none-elf
+            bootloader_only: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -272,20 +277,28 @@ jobs:
           toolchain: nightly
           target: ${{ matrix.target }}
       - name: Build apps
+        env:
+          AICFW_PRESET: ${{ matrix.board }}
         run: |
           cargo build -p app-bootloader --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.features }}
-          cargo build -p app-blinky --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
-          cargo build -p app-sdcard --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
+          if [ "${{ matrix.bootloader_only }}" != "true" ]; then
+            cargo build -p app-blinky --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
+            cargo build -p app-sdcard --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
+          fi
       - name: Package images
         run: |
           cargo run -p aicfwc -- --board ${{ matrix.board }} --bootloader --build
-          cargo run -p aicfwc -- --board ${{ matrix.board }} --app app-blinky --build
+          if [ "${{ matrix.bootloader_only }}" != "true" ]; then
+            cargo run -p aicfwc -- --board ${{ matrix.board }} --app app-blinky --build
+          fi
       - name: Build app-audio
+        if: matrix.bootloader_only != true
         run: cargo build -p app-audio --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }}
       - name: Package app-audio image
         if: matrix.board == 'd13x-nor' || matrix.board == 'd21x-nand'
         run: cargo run -p aicfwc -- --board ${{ matrix.board }} --app app-audio --build
       - name: Build app-sdcard sync variant
+        if: matrix.bootloader_only != true
         run: |
           cargo build -p app-sdcard --target ${{ matrix.target }} --release --no-default-features --features ${{ matrix.chip }},sync-sd
 

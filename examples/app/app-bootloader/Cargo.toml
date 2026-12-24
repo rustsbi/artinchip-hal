@@ -8,6 +8,8 @@ artinchip-hal = { version = "0.0.0", path = "../../../artinchip-hal" }
 artinchip-rt = { version = "0.0.0", path = "../../../artinchip-rt", default-features = false, features = ["interrupts"] }
 embassy-futures = "0.1.2"
 embedded-hal = "1.0.0"
+hadris = { version = "=3.0.0-rc.2", default-features = false, features = ["fat", "part", "sync"], optional = true }
+heapless = { version = "0.9.3", optional = true }
 log = { version = "0.4", default-features = false }
 
 [build-dependencies]
@@ -20,6 +22,10 @@ nor = []
 nand = []
 quad = []
 dma = []
+# Dedicated SD-card FAT `fw_dynamic` SBI boot path (Linux or any S-mode OS)
+# instead of the on-flash M-mode application boot path.
+# Requires a chip feature implementing `sbi_boot::SbiPlatform` (currently `d21x`).
+sd-sbi = ["dep:hadris", "dep:heapless", "artinchip-hal/hadris"]
 d13x = [
     "artinchip-rt/d13x",
     "artinchip-hal/async-usb",
