@@ -7,7 +7,7 @@ mod boot;
 mod image;
 mod role;
 
-pub use boot::{boot_from, boot_loader, halt, jump_to};
+pub use boot::{FwDynamicInfo, NextMode, boot_from, boot_loader, halt, jump_to, jump_to_sbi};
 pub use image::{
     AIC_HEADER_SIZE, APP_NAME_MAX, Error, Loader, NandRead, Ram, ReadAt, load, loader_fits_window,
     resolve,
