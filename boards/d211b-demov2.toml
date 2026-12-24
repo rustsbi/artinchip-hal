@@ -1,0 +1,66 @@
+# Board preset: ArtInChip D211B Demo V2 (`d211b-demov2`, RV64 C906, 128 MiB DDR3)
+# Dedicated SPI-NAND bootloader + SD-card (SDMC1 FAT32) SBI + S-mode OS boot path.
+#
+# Physical DRAM layout (128 MiB DDR3: 0x4000_0000 .. 0x4800_0000):
+#   0x4000_0000 .. 0x457F_FFFF : S-mode OS / Linux Kernel Image & RAM (88 MiB)
+#   0x4580_0000 .. 0x45FF_FFFF : USBUPG bootloader RAM staging slot (reserved)
+#   0x4600_0000 .. 0x46FF_FFFF : app-bootloader runtime (out of kernel Image path)
+#   0x47CF_F000 .. 0x47CF_FFFF : OpenSBI / RustSBI fw_dynamic v2 hand-off record
+#   0x47D0_0000 .. 0x47DF_FFFF : Flattened Device Tree Blob (1 MiB)
+#   0x47E0_0000 .. 0x47FF_FFFF : RustSBI Prototyper dynamic PIE (2 MiB)
+#
+# Note: For on-flash M-mode Embassy applications, use `boards/d21x-nand.toml`
+# instead; `sd-sbi` and flash-app booting are separate boot paths.
+#
+# Package the flashable bootloader image:
+#   cargo run -p aicfwc -- --board d211b-demov2 --bootloader --build
+
+[board]
+name = "d211b-demov2"
+chip = "d21x"
+target = "riscv64gc-unknown-none-elf"
+
+[image]
+platform = "d21x"
+product = "d211b-demov2"
+version = "0.1.0"
+media = "spi-nand"
+media_dev_id = 0
+media_id = "P=2K,B=128K"
+app = ""
+
+[[partition]]
+name = "bootloader"
+offset = 0x000000
+size = 0x100000   # 1 MiB
+
+# First-stage DDR bring-up helper (auto-detects DDR3 128 MiB @ 600 MHz).
+[[component]]
+kind = "pbp"
+name = "ddr"
+updater = true
+ram = 0x00103000
+attr = "required;run"
+package = "pbp-common"
+features = ["d21x"]
+filename = "usbupg-ddr-init.aic"
+
+# Second-stage bootloader: linked high at 0x4600_0000 so streaming an S-mode
+# payload (e.g. Linux `Image`) to 0x4000_0000 can never overwrite the running
+# bootloader.
+[[component]]
+kind = "app"
+name = "bootloader"
+updater = true
+ram = 0x45800000
+attr = "required;run"
+partition = "bootloader"
+package = "app-bootloader"
+features = ["d21x", "nand", "sd-sbi"]
+pbp_features = ["d21x"]
+filename = "bootloader.aic"
+target_filename = "app-bootloader.aic"
+load_address = 0x46000000
+entry_offset = 0x100
+pbp_package = "pbp-common"
+ext_reserve = 0x2000

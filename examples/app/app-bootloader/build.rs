@@ -47,6 +47,17 @@ fn main() {
         .and_then(|component| component.ram)
         .unwrap_or(base);
 
+    if env::var("CARGO_FEATURE_SD_SBI").is_ok() {
+        let enables_sd_sbi = bootloader_component
+            .is_some_and(|component| component.features.iter().any(|feature| feature == "sd-sbi"));
+        if !enables_sd_sbi {
+            panic!(
+                "feature `sd-sbi` requires a board preset whose bootloader enables `sd-sbi`; \
+                 set {PRESET_ENV}=d211b-demov2 or build with `aicfwc --board d211b-demov2 --build`"
+            );
+        }
+    }
+
     println!("cargo:rustc-env=AIC_APP_NAME={app_name}");
     println!("cargo:rustc-link-arg=--defsym=APP_BASE={base:#x}");
 

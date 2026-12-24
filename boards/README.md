@@ -10,6 +10,7 @@ applications. `aicfwc` and the firmware `build.rs` scripts both read it.
 | [`d13x-nor-quad-dma.toml`](d13x-nor-quad-dma.toml) | D13x (RV32 E907) | `riscv32imafc-unknown-none-elf` | SPI-NOR, quad + DMA |
 | [`d21x-nand.toml`](d21x-nand.toml) | D21x (RV64 C906) | `riscv64gc-unknown-none-elf` | SPI-NAND |
 | [`d21x-nand-quad-dma.toml`](d21x-nand-quad-dma.toml) | D21x (RV64 C906) | `riscv64gc-unknown-none-elf` | SPI-NAND, quad + DMA |
+| [`d211b-demov2.toml`](d211b-demov2.toml) | D21x (RV64 C906) | `riscv64gc-unknown-none-elf` | SPI-NAND + SD-card SBI (`sd-sbi`) |
 
 ## Packaging
 
@@ -20,6 +21,7 @@ cargo run -p aicfwc -- --board d13x-nor --app app-audio --build
 cargo run -p aicfwc -- --board d21x-nand --bootloader --build
 cargo run -p aicfwc -- --board d21x-nand --app app-blinky --build
 cargo run -p aicfwc -- --board d21x-nand --app app-audio --build
+cargo run -p aicfwc -- --board d211b-demov2 --bootloader --build
 ```
 
 `--build` builds the packages the image needs; without it already-built

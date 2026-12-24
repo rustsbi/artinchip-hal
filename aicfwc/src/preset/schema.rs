@@ -489,4 +489,13 @@ mod tests {
             "{message}"
         );
     }
+
+    #[test]
+    fn resolve_for_chip_selects_d211b_without_changing_d21x_default() {
+        let boards = boards_dir();
+        let default = Preset::for_chip(&boards, Chip::D21x).unwrap();
+        let demo = Preset::resolve_for_chip(&boards, Chip::D21x, Some("d211b-demov2")).unwrap();
+        assert_eq!(default.board.name, "d21x-nand");
+        assert_eq!(demo.board.name, "d211b-demov2");
+    }
 }
