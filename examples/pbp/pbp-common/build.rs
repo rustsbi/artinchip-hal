@@ -3,7 +3,7 @@
 
 use std::{env, fmt::Write as _, fs, path::Path};
 
-use aicfwc::preset::{Chip, ComponentKind, Media, Preset};
+use aicfwc::preset::{Chip, ComponentKind, Media, PRESET_ENV, Preset};
 
 fn main() {
     println!("cargo:rustc-link-arg=-Tartinchip-pbp.ld");
@@ -18,9 +18,10 @@ fn main() {
         aicfwc::preset::boards_dir_from(Path::new(&manifest_dir)).unwrap_or_else(|| {
             panic!("no board preset directory (`boards/`) found above {manifest_dir}")
         });
-    let preset = Preset::for_chip(&boards_dir, chip).unwrap_or_else(|error| {
+    println!("cargo:rerun-if-env-changed={PRESET_ENV}");
+    let preset = Preset::from_env_or_chip(&boards_dir, chip).unwrap_or_else(|error| {
         panic!(
-            "failed to load the board preset for chip {}: {error:#}",
+            "failed to resolve board preset for chip {}: {error:#}",
             chip.name()
         )
     });

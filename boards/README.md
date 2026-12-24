@@ -32,5 +32,9 @@ Out-of-tree presets: `--toml <file>`, or `AICFW_BOARDS_DIR` for `--board`.
 Components use `features` for their own package and optional `pbp_features`
 for `pbp_package`; the latter defaults to `features`.
 
+Manual `app-bootloader` / `pbp-common` Cargo builds use the chip default
+preset (`d13x-nor`, `d21x-nand`) unless `AICFW_PRESET` names another board
+or preset path. `aicfwc --build` sets that variable automatically.
+
 The schema and validation rules are in [`aicfwc/src/preset.rs`](../aicfwc/src/preset.rs)
 and `aicfwc/src/preset/`.

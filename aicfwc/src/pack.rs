@@ -18,7 +18,7 @@ use anyhow::{Context, Result, bail};
 
 use crate::{
     app_img::{AicImageBuilder, FwComponent, FwImage, elf, pbp},
-    preset::{ComponentKind, ComponentSpec, ImagePlan, Media, Source},
+    preset::{ComponentKind, ComponentSpec, ImagePlan, Media, PRESET_ENV, Source},
     raw_img,
 };
 
@@ -211,6 +211,7 @@ pub fn build_required(plan: &ImagePlan, layout: &TargetLayout) -> Result<()> {
         println!("build  : {command}");
         let status = Command::new(cargo_program())
             .current_dir(build_dir())
+            .env(PRESET_ENV, &plan.path)
             .args(&arguments)
             .status()
             .with_context(|| format!("failed to run `{command}`"))?;
